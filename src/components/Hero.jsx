@@ -6,12 +6,14 @@ import gsap from 'gsap'
 
 
 import Button from './Button'
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
 
 
 const Hero = () => {
 
     const [currentIndex, setCurrentIndex] = useState(1);
-    // console.log(currentIndex)
     let cIndex = useRef(1);
     const [loadedVideo, setLoadedVideo] = useState(0);
     const [hasClicked, setHasClicked] = useState(false);
@@ -24,8 +26,7 @@ const Hero = () => {
     const upcomingVideoIndex = (currentIndex % totalVideos) + 1;
     console.log("currentIndex: ", currentIndex, "upcominvideo: ", upcomingVideoIndex)
     const handleMiniVideoClick = () => {
-        // console.log("currentIndex: ", currentIndex, "upcominvideo: ", upcomingVideoIndex)
-        // setHasClicked(true);
+        setHasClicked(true);
         // cIndex.current = upcomingVideoIndex;
         setCurrentIndex(upcomingVideoIndex);
     }
@@ -48,27 +49,39 @@ const Hero = () => {
             width: '100%',
             height: '100%',
             ease: 'power1.inOut',
-            duration: 5,
+            duration: 1,
             onStart: ()=> {
-                // nextVideoRef.current.play()
+                nextVideoRef.current.play()
                 // cIndex.current = upcomingVideoIndex
                 
             },
             onComplete: () => {
                 // setCurrentIndex(upcomingVideoIndex);
-                // setHasClicked(false);
+                setHasClicked(false);
             }
         })
 
-        // gsap.from('#next-video',{
-        //     transformOrigin: 'center center',
-        //     scale: 0,
-        //     duration: 1.5,
-        //     ease: 'power1.inOut',
-        // })
 
     }, {dependencies: [hasClicked], revertOnUpdate: true,})
 
+
+    useGSAP(()=>{
+        gsap.set('#video-frame', {
+            clipPath: 'polygon(14% 0, 72% 0, 88% 90%, 0 95%)',
+            borderRadius: "0% 0% 40% 10%",
+        });
+        gsap.from("#video-frame", {
+            clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)",
+            borderRadius: "0% 0% 0% 0%",
+            ease: "power1.inOut",
+            scrollTrigger: {
+                trigger: "#video-frame",
+                start: "center center",
+                end: "bottom center",
+                scrub: true,
+            },
+        });
+    })
 
 
     const getVideoSrc = (index) => `videos/hero-${index}.mp4`;
@@ -109,7 +122,7 @@ const Hero = () => {
 
                 <video 
                 ref={nextVideoRef}
-                src={getVideoSrc(upcomingVideoIndex)}
+                src={getVideoSrc(currentIndex)}
                 loop
                 muted
                 id='next-video'
@@ -122,7 +135,7 @@ const Hero = () => {
 
                 <video 
                 src={getVideoSrc(currentIndex)}
-                // autoPlay
+                autoPlay
                 loop
                 muted
                 className='
@@ -155,12 +168,12 @@ const Hero = () => {
                 </div>
             </div>
 
-            <h1 className='special-font-b hero-heading
-            absolute bottom-5 right-5 text-black'>
-                Gaming
-            </h1>
+            
         </div>
-
+        <h1 className='special-font-b hero-heading
+        absolute bottom-5 right-5 text-black'>
+            Gaming
+        </h1>
     </div>
     )
 }
